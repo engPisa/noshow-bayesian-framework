@@ -224,6 +224,8 @@ No mesmo \texttt{C1} da Tabela~\ref{tab:resultados} (3 faixas, $\text{ESS}=100$,
 
 Na base OpenML \texttt{id=43439} \cite{hoppen2016dataset} ($n=110.526$, $20{,}19\%$), a rede obteve ROC-AUC $0{,}7192 \pm 0{,}0022$ no BIC (71 parâmetros) e $0{,}7230 \pm 0{,}0021$ no AIC (215 parâmetros; AP $0{,}3459$, P@10\% $39{,}5\%$), próxima da Regressão Logística ($0{,}7256$; AP $0{,}3543$); isolada, a antecedência atinge $0{,}6982$. O SMS associa-se a mais faltas ($27{,}6\%$ contra $16{,}7\%$) pois não foi enviado até 2 dias de antecedência; na mesma faixa, quem o recebeu faltou menos. A maior AP decorre da prevalência (\textit{lift} $1{,}71\times$ contra $1{,}46\text{--}1{,}81\times$).
 
+Tentativas exploratórias complementares, como retreino trimestral, correção da priori, histórico suavizado, rótulo sem cancelamentos avisados e reconstrução do identificador pela agenda, não alteraram o teto de desempenho e estão documentadas no repositório.
+
 No teste de recuperação com gerador conhecido (1B), o oráculo atingiu AP $0{,}5788$ e ROC-AUC $0{,}8733$. Com BIC, a rede recuperou $81{,}4\%$ da AP ($0{,}4713$) e $97{,}2\%$ da ROC-AUC ($0{,}8489$); com AIC, $86{,}1\%$ ($0{,}4981$) e $97{,}8\%$ ($0{,}8537$). Entre 26 candidatas no corte temporal (27 na validação cruzada), o Manto do AIC reteve confirmação prévia, antecedência e taxa de faltas anteriores, variáveis de maior efeito no gerador.
 
 \section{Conclusão}
