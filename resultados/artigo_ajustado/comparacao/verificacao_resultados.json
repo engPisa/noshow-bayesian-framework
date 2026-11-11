@@ -1,0 +1,13 @@
+{
+  "avaliacoes": 238,
+  "tarefas": 17,
+  "checagens": [
+    "completude",
+    "unicidade",
+    "grade prescrita",
+    "escolha por AP interna",
+    "metricas finitas",
+    "orcamento igual"
+  ],
+  "resultado": "aprovado"
+}

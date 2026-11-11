@@ -1,0 +1,63 @@
+{
+  "settings": {
+    "configs": [
+      "C0",
+      "C1",
+      "C3_robust"
+    ],
+    "sem_clima": true,
+    "sem_ajuste_ess": false,
+    "sem_reparo_sinteticos": false,
+    "sem_correcao_priori": false,
+    "sampling_strategy": 1.0,
+    "k_neighbors": 5,
+    "n_bins": 5,
+    "ess_grid": [
+      1.0,
+      10.0,
+      100.0
+    ],
+    "cv_scoring": "aic-d",
+    "temporal_scoring": [
+      "aic-d",
+      "bic-d"
+    ],
+    "inner_validation": "um holdout agrupado ou últimos 25% do treino temporal",
+    "history": "sequencial: desfechos anteriores disponíveis antes de cada consulta",
+    "pr_auc": "sklearn.metrics.average_precision_score"
+  },
+  "pilot": true,
+  "python": "3.11.15",
+  "source_sha256": {
+    "src/noshow/benchmark.py": "8436ca99a6ed7e7f0630d479fd4cbd0e3e53524208933695c20a70bd5f3eccec",
+    "src/noshow/linkage.py": "5ee3054d72c8d4c08e8f527a76938e99182408a972e0f7b42f24495fa6d7e5b1",
+    "src/noshow/operational.py": "25201b0d16f6e200ccad1f55612954876402780fec2e2c46c3d87b6756ff6262",
+    "src/noshow/registry.py": "b68199b3206e875ac5d3b079cc5a5389b0c620cfd71889e89dc2bb5c280617fe",
+    "src/noshow/evaluation.py": "b150f639c77025398489c9570b473440a655b97db858fa4fe1fffcf2bb472e12",
+    "src/noshow/weather.py": "b43b11ec6c6dd6651c583b77a1920c8428f2e9903c0aa7ff5363c1e00f1381ea",
+    "src/noshow/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/noshow/features.py": "3695c5dbf6f16d0db9298363899b6939130141937ca4089be06fa3d4d7ad5afc",
+    "src/noshow/experiments.py": "3b2100ea47a1dcffe2a77cef4b4f68cf61582239b061aedc59839466a16bee5e",
+    "src/noshow/preprocessing.py": "95e2f78455650e9e940d78439eb01932c785bb846eeb1b81adee2347b2a3a91a",
+    "src/noshow/pipeline.py": "75f6a45ff5e7ec60c89bf948d895540dd6dd76877d6cc2d3eb40f60df30f4ab1",
+    "src/noshow/bayes.py": "0d6c999908dd84a9b2ac501a8575206ffb2bc05d23b28ca2f66b4342d81f2a6c",
+    "src/noshow/data.py": "c7d4fd14061cc995107cb8e1c6edf820109db1152e3d172aabd01a579b3a83de",
+    "scripts/run_h3.py": "634e4e4c487c5cd40b1a1b5f42c52bb47d59c623cf0f4e9f276e34afceb88319"
+  },
+  "data_sha256": "903f30aa008c478dd6451550b53c2bf937653f28763ea288e43f5e99c536cbdf",
+  "packages": {
+    "pandas": "3.1.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "imbalanced-learn": "0.14.2",
+    "pgmpy": "1.1.2"
+  },
+  "stages": {
+    "temporal": {
+      "complete": false,
+      "file": "h3_validacao_temporal_piloto.csv",
+      "rows": 6,
+      "seconds": 41.21315383911133
+    }
+  }
+}

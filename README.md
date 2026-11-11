@@ -33,7 +33,9 @@ notebooks/
   05_experimento_vN.ipynb       um notebook por experimento 70/30 (agrupado e temporal)
   06_avaliacao_operacional.ipynb  7 origens no tempo, alertas, subgrupos, cenário com ID e retroalimentação
   07_ligacao_por_agenda.ipynb   tentativa de reconstruir o ID pela agenda: validação e decisão de não aplicar
-scripts/run_h3.py    calcula os experimentos do notebook 04 (~25 min)
+scripts/run_h3.py    calcula os experimentos revisados do notebook 04, com validação interna
+scripts/audit_article_splits.py  verifica sobreposição externa/interna de registros
+scripts/compare_article.py  compara a versão anterior e a ajustada nos mesmos folds
 scripts/novo_experimento.py  gera o notebook de um experimento registrado
 scripts/rastreabilidade.py   valida requisitos.yml, gera REQUISITOS.md e sincroniza as issues
 requisitos.yml       fonte única dos requisitos (RF/RNF/CA) com implementação, verificação e entrega
@@ -60,7 +62,84 @@ antes de executar os notebooks.
 No VS Code/Jupyter, selecione o kernel **"TCC no-show (.venv)"**. Os notebooks devem ser executados em ordem
 (00 → 07); o 02 gera a base usada pelo 03 e pelo 04, e as bases dos experimentos 05/06 são geradas automaticamente
 na primeira execução (`noshow.registry.build_bases`). O notebook 04 carrega os resultados de
-`resultados/`; para recalculá-los: `PYTHONHASHSEED=0 .venv/bin/python scripts/run_h3.py`.
+`resultados/artigo_sem_sobreposicao/completo/`; para recalculá-los: `PYTHONHASHSEED=0 .venv/bin/python scripts/run_h3.py`.
+Os CSVs antigos da raiz de `resultados/` permanecem como histórico do protocolo anterior.
+
+## Protocolo do artigo (notebooks 01–04)
+
+O protocolo atual agrupa pacientes identificados e registros iguais pelos campos originais, incluindo
+data/hora e excluindo `no_show` e `no_show_reason`. Os grupos são unidos de forma transitiva; nenhuma linha
+é removida e o grupo não entra como preditor. A regra vale na divisão externa e no holdout interno.
+A auditoria verificou zero sobreposição em 15 folds externos e 15 holdouts internos:
+
+```bash
+PYTHONHASHSEED=0 .venv/bin/python scripts/audit_article_splits.py
+```
+
+Arquivos em `resultados/artigo_sem_sobreposicao/auditoria_divisoes.csv` e `.json`.
+O relatório da reavaliação fica em
+[Resultados sem sobreposição](resultados/artigo_sem_sobreposicao/RELATORIO.md).
+A rodada em `resultados/artigo_ajustado/` é histórica e contém sobreposição de registros;
+suas métricas não devem substituir a reavaliação atual.
+
+O fluxo revisado aprende o agrupamento de cidades e os domínios categóricos apenas no treino.
+O notebook 03 mantém ESS=1 para isolar a comparação de H2. No 04, BIC é o critério principal
+da CV, seguindo o PDF; AIC pode ser executado separadamente com `--criterio-cv aic`.
+A validação temporal apresenta ambos como sensibilidade. A suavização BDeu
+(ESS entre 1, 10 e 100) é escolhida por Average Precision em um holdout interno: agrupado por paciente e registros iguais na CV,
+temporal na avaliação futura. No protocolo ajustado, a mesma seleção interna escolhe 3 ou 5 faixas de
+discretização e, quando há SMOTENC, razão minoritária/majoritária de 0,25, 0,50 ou 1,00.
+O teste externo não escolhe os parâmetros; k permanece em 5.
+Os folds repetidos compartilham observações; os testes estatísticos correspondentes são exploratórios.
+
+No SMOTENC, somente os sintéticos recebem correção das relações idade/faixa etária,
+temperatura/intensidade e chuva/intensidade. A taxa de faltas anteriores deixa de entrar independentemente
+na distância do SMOTENC e é recalculada das contagens sintéticas, preservando os registros originais.
+As contagens interpoladas continuam contínuas. Isso não garante coerência de todas as relações entre atributos.
+A correção das probabilidades pela proporção original das classes preserva o ranking;
+seu benefício deve ser avaliado pelo Brier, sem pressupor melhora da PR-AUC.
+
+```bash
+# Piloto de integração: um fold, sem concluir as hipóteses
+PYTHONHASHSEED=0 .venv/bin/python scripts/run_h3.py cv --max-folds 1
+
+# Execução completa: 15 folds e a divisão temporal, nas sete configurações
+PYTHONHASHSEED=0 .venv/bin/python scripts/run_h3.py
+
+# Sensibilidade sem clima observado, em pasta separada
+PYTHONHASHSEED=0 .venv/bin/python scripts/run_h3.py --sem-clima --saida resultados/artigo_sem_clima
+```
+
+O padrão é `--protocolo ajustado`. As grades podem ser definidas por `--n-bins-grid` e `--sampling-grid`.
+`--protocolo anterior` mantém cinco faixas e balanceamento 1:1, ainda com seleção interna de ESS;
+nesse perfil, `--n-bins` e `--sampling-strategy` definem valores fixos. Para ablações, há
+`--sem-ajuste-ess`, `--sem-reparo-sinteticos` e `--sem-correcao-priori`; use uma `--saida` diferente.
+O manifesto `protocolo.json` registra parâmetros, versões, hashes do código e dos dados e o estado de conclusão.
+O notebook 04 rejeita resultados incompletos/pilotos; altere `SAIDA` para analisar uma pasta alternativa.
+
+Para comparar as duas versões de forma pareada (15 folds, sete configurações e temporal BIC/AIC):
+
+```bash
+PYTHONHASHSEED=0 .venv/bin/python scripts/compare_article.py --prepare
+PYTHONHASHSEED=0 .venv/bin/python scripts/compare_article.py
+PYTHONHASHSEED=0 .venv/bin/python scripts/compare_article.py --collect
+```
+
+A comparação salva uma cópia do código, verifica os hashes antes de cada execução e permite retomada
+por tarefa concluída. Para distribuir o cálculo, execute processos separados com `--jobs N --job-index I`,
+com I de 0 a N−1. A consolidação exige as 17 tarefas completas (238 avaliações externas).
+Resultados em `resultados/artigo_sem_sobreposicao/comparacao/`; o coletor também alimenta a pasta `completo/` do notebook 04.
+Para repetir após mudar código/dados, use uma pasta `--saida` nova.
+
+Além de Average Precision (chamada PR-AUC nas tabelas), ROC-AUC e Brier, compara-se recall com orçamento
+igual a 10% dos agendamentos. Empates no corte usam acertos esperados sob seleção uniforme;
+não se usa a ordem das linhas para privilegiar acertos. Isso é uma avaliação retrospectiva por lote.
+
+**Instante da predição:** a avaliação temporal pressupõe consultas previstas sequencialmente,
+com os desfechos de dias anteriores disponíveis antes de cada nova predição. Não é uma emissão única de todas
+as previsões na data de corte. Clima observado do próprio dia não está necessariamente disponível antes da
+consulta: a configuração sem clima é necessária para avaliar esse cenário de lembretes antecipados.
+A janela temporal já foi explorada durante o desenvolvimento; não equivale a uma validação externa inédita.
 
 ## Registrar um novo experimento
 
