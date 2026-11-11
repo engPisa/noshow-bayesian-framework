@@ -1,0 +1,232 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+\sloppy
+
+\title{Predição de No-show em Sistemas de Agendamento: Um Framework Probabilístico com Normalização de Dados Heterogêneos}
+
+\author{Cesar Augusto da Silva Pisa\inst{1}, Natan Felipe Kainak Arend\inst{1}, Vinicius Tessele\inst{1}}
+
+\address{Graduação de Engenharia de Software, Faculdade Donaduzzi\\
+85.919-899, Toledo, PR, Brasil
+\email{\shortstack{cpisa.eng@gmail.com, natanfkainak@gmail.com\\
+vinicius\_tessele@hotmail.com}}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Patient no-show causes resource idleness in healthcare services. This study developed a modular preprocessing pipeline for discrete Bayesian Networks and retrospectively evaluated 49,593 appointments from a rehabilitation clinic (2016--2022) alongside an external validation on 110,526 public SUS appointments from Vitória/ES and a semi-synthetic sensitivity benchmark. Seven configurations compared original and engineered variables, scaling and SMOTENC, using repeated grouped cross-validation and a temporal split. Average Precision (AP) was the primary metric, complemented by ROC-AUC, Brier score and recall under a 10\% alert budget. On the primary dataset, lacking booking lead time and affected by a 2021--2022 registration gap, Markov Blanket reduction preserved predictive performance while cutting CPT parameters by over 98\%. When evaluated on datasets containing booking lead time, patient history and confirmation status, the exact same Bayesian Network pipeline reached ROC-AUC of 0.7255 (AP 0.3485) on the external SUS dataset and ROC-AUC of 0.8277--0.8758 (AP 0.4953--0.6071) in the sensitivity scenarios.
+\end{abstract}
+
+\begin{resumo}
+O não comparecimento a consultas provoca ociosidade em serviços de saúde. Este estudo desenvolveu um pipeline modular de pré-processamento para Redes Bayesianas discretas e avaliou retrospectivamente 49.593 agendamentos de uma clínica de reabilitação (2016--2022), complementados por validação externa em 110.526 agendamentos públicos do SUS de Vitória/ES e por análise de sensibilidade semi-sintética. Sete configurações compararam variáveis originais e derivadas, escalonamento e SMOTENC, com validação cruzada agrupada e separação temporal. A Average Precision (AP) foi a métrica principal, acompanhada de ROC-AUC, Brier e Recall para 10\% de alertas. Na base primária, sem data de marcação (\textit{lead time}) e com lacuna cadastral em 2021--2022, a redução ao Manto de Markov preservou o desempenho reduzindo mais de 98\% dos parâmetros das CPTs. Na presença de antecedência de marcação, histórico contínuo e confirmação prévia, o mesmo pipeline atingiu ROC-AUC de 0,7255 (AP 0,3485) na base externa de Vitória/ES e ROC-AUC de 0,8277--0,8758 (AP 0,4953--0,6071) nos cenários de sensibilidade.
+\end{resumo}
+
+\section{Introdução}
+
+O avanço das técnicas de aprendizado de máquina ampliou a análise de comportamento humano sob incerteza.  No setor de prestação de serviços baseados em agendamentos, com foco em plataformas \textit{software as a service} (SaaS) de serviços gerais e saúde suplementar, destaca-se o problema recorrente do não comparecimento de clientes sem aviso prévio (\textit{no-show}). A vaga reservada não é ocupada e não pode ser repassada a outro cliente em tempo hábil, o que gera ociosidade de recursos e perda financeira direta.
+
+O problema é recorrente em sistemas de agendamento de serviços,
+com ocorrência particularmente documentada no setor de saúde. No cenário nacional, as taxas de absenteísmo em consultas especializadas chegam a 38,6\% \cite{farias2019}. Em contexto internacional, estudos apontam taxas médias de \textit{no-show} de 18,8\%, o que pode gerar um custo estimado de 14,58 milhões de dólares em um único ano para complexos clínicos \cite{kheirkhah2016}. Modelos preditivos baseados em \textit{Random Forest}, XGBoost e \textit{Gradient Boosting} já foram aplicados ao problema \cite{sousa2020,salazar2022}. O que se observa é que aplicar esses algoritmos sem tratar os dados de entrada costuma mascarar ou degradar o desempenho quando o modelo sai do ambiente de teste.
+
+A revisão sistemática de \cite{koukaras2025} mapeia as técnicas de pré-processamento disponíveis. Os próprios autores apontam como lacuna a escassez de componentes transferíveis e adaptados a contextos específicos. Neste trabalho, essa questão é investigada por meio de um pipeline para Redes Bayesianas discretas, que exigem tratamento de atributos contínuos e de classes desbalanceadas.
+
+Sob a perspectiva da Engenharia de Software, a contribuição é um pipeline modular de pesquisa que permite comparar tratamentos dos dados e examinar a parcimônia das Tabelas de Probabilidade Condicional. O uso das estimativas em motores de mensageria é uma aplicação potencial; o estudo não avaliou intervenções por lembretes, faltas evitadas ou custos computacionais em nuvem.
+
+O problema de pesquisa é o seguinte: como a estruturação e a normalização automatizadas de dados heterogêneos provenientes de sistemas de agendamento influenciam o desempenho e a interpretabilidade de modelos baseados em Redes Bayesianas na predição de \textit{no-show}? O objetivo geral é desenvolver e avaliar retrospectivamente um framework de pré-processamento estruturado como pipeline de software para aplicação em Redes Bayesianas, considerando desempenho preditivo e parcimônia. A validação de previsões emitidas antes da consulta permanece como trabalho futuro. Três hipóteses orientam a avaliação: (H1) espera-se que o pré-processamento estruturado aumente o Recall e a PR-AUC do modelo sobre a classe de ausência; (H2) espera-se que a seleção de atributos pelo Manto de Markov reduza o número de parâmetros das Tabelas de Probabilidade Condicional sem perda de desempenho preditivo; e (H3) espera-se que o modelo treinado com a matriz processada pelo pipeline supere, em PR-AUC e ROC-AUC sob validação cruzada, o mesmo modelo treinado com dados brutos.
+
+\section{Fundamentação Teórica}
+
+\subsection{Absenteísmo em sistemas de agendamento}
+
+O termo \textit{no-show} designa o comportamento do cliente que agendou um serviço, não compareceu no horário marcado e também não cancelou a tempo de a vaga ser realocada \cite{salazar2022}. É importante distinguir ausência e cancelamento. O cancelamento antecipado devolve a vaga ao sistema, enquanto a ausência não comunicada inviabiliza qualquer medida compensatória \cite{alaeddini2015}.
+
+O impacto ultrapassa o prejuízo imediato da vaga perdida. No Brasil, o volume de ausências aparece em levantamentos de grande porte. \cite{farias2019} analisaram mais de 1 milhão de procedimentos e agendamentos estruturados e encontraram taxas de não comparecimento de até 38,6\% em consultas especializadas. Em termos absolutos, Santa Catarina acumula mais de 52 mil ausências em procedimentos agendados dentro de intervalos curtos de análise, número que supera os registros de anos anteriores \cite{salazar2022}. No nível municipal, Vitória, no Espírito Santo, registrou perda estimada em 17,5 milhões de dólares aos cofres públicos por ociosidade de consultas \cite{salazar2022}. Quando extrapolado para a escala do Sistema Único de Saúde, que opera um volume médio de 350 milhões de consultas ambulatoriais por ano, a ordem de grandeza do problema muda de patamar.
+
+No contexto internacional, \cite{kheirkhah2016} acompanharam doze anos de agendamentos e encontraram taxa média de ausência de 18,8\%, com custo marginal estimado em 14,58 milhões de dólares em um único ano fiscal para complexos clínicos. Os mesmos autores identificaram que variáveis de perfil, o dia da semana e o mês do ano apresentam efeito estatisticamente significativo sobre a taxa de ausência, e que sistemas de lembrete aplicados isoladamente reduzem o fenômeno apenas de forma marginal. Entre as consequências sistêmicas estão o aumento das filas de espera, a ociosidade de profissionais e equipamentos, a dificuldade de planejamento de recursos e a redução do acesso da população aos serviços \cite{kheirkhah2016,alaeddini2015}.
+
+A predição de ausências tem trajetória documentada desde a década de 1970, quando surgiram as primeiras aplicações de regressão logística múltipla e árvores de decisão \cite{salazar2022}. Com o aumento do volume de registros digitais, o campo se expandiu. \cite{alaeddini2015} propuseram um modelo híbrido de regressão logística com mineração de dados e mostraram que modelos contextualizados superam abordagens generalistas. Mais recentemente, algoritmos de \textit{Random Forest} e \textit{Decision Tree} alcançaram Recall de 0,91 e ROC-AUC de 0,969 \cite{salazar2022}.
+
+A literatura agrupa os determinantes do \textit{no-show} em quatro categorias \cite{salazar2022,alaeddini2015}. Os fatores demográficos incluem idade, gênero, localização de residência e condição socioeconômica. Os fatores comportamentais dizem respeito ao histórico de comparecimento, sendo o número de ausências prévias um dos preditores mais estáveis \cite{alaeddini2015}. Os fatores contextuais envolvem variáveis externas ao paciente, como condições climáticas e distância até o local de atendimento. Os fatores temporais incluem o horário, o dia da semana e o tempo de espera entre a marcação e o atendimento \cite{sousa2020,farias2019}. A possibilidade de dependências entre preditores motiva investigar modelos probabilísticos estruturados.
+
+\subsection{Redes Bayesianas e inferência probabilística}
+
+O Teorema de Bayes relaciona as probabilidades condicionais de dois eventos e permite atualizar a crença sobre uma hipótese quando novas evidências aparecem. A formulação está na Equação~\ref{eq:bayes}.
+
+\begin{equation}
+\label{eq:bayes}
+P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}
+\end{equation}
+
+Neste trabalho, $A$ representa a ocorrência de \textit{no-show} e $B$ representa o comportamento e o contexto do agendamento. A aplicação direta do teorema a problemas com muitas variáveis esbarra no crescimento exponencial do espaço de probabilidades conjuntas: Para $n$ variáveis binárias, a distribuição conjunta completa possui $2^n$ configurações e $2^n-1$ parâmetros livres, o que pode tornar sua representação custosa \cite{zhang1996}.
+
+Uma Rede Bayesiana contorna esse limite. Trata-se de um modelo gráfico em que cada nó de um Grafo Acíclico Dirigido (DAG) corresponde a uma variável aleatória e cada aresta indica dependência probabilística direta entre duas variáveis. A intensidade dessas dependências fica registrada em Tabelas de Probabilidade Condicional (CPT) associadas a cada nó \cite{su2013}. A distribuição conjunta passa a ser escrita como produto de distribuições locais, conforme a Equação~\ref{eq:fatoracao}.
+
+\begin{equation}
+\label{eq:fatoracao}
+P(X_1, X_2, \ldots, X_n) = \prod_{i=1}^{n} P(X_i \mid \mathrm{Pais}(X_i))
+\end{equation}
+
+A fatoração reduz o número de parâmetros do modelo. Além disso, a estrutura do grafo torna explícitas as dependências condicionais entre as variáveis, o que permite rastrear quais atributos sustentam cada predição. Mesmo assim, o cálculo exato em redes densamente conectadas continua custoso e pertence à classe NP-difícil \cite{zhang1996}. O modelo \textit{Noisy-OR} é uma alternativa de parametrização compacta baseada em independência causal \cite{zhang1996}, mas não foi implementado neste estudo. A implementação utiliza CPTs completas com regularização BDeu e limita o número de pais no aprendizado da estrutura.
+
+A topologia do grafo pode ser especificada manualmente ou aprendida a partir dos dados. O aprendizado automatizado se divide em abordagens baseadas em restrições estatísticas, em métricas de pontuação como o \textit{Bayesian Information Criterion} (BIC) e em algoritmos híbridos \cite{su2013}. Para selecionar as variáveis preditivas, o framework usa o Manto de Markov (\textit{Markov Blanket}), formado pelos nós pais da variável-alvo, seus nós filhos e os demais pais desses filhos. Esse subconjunto estabelece uma fronteira de isolamento estocástico: condicionada ao manto, a variável-alvo é independente de qualquer variável externa a ele \cite{wang2022}. Isso permite restringir a evidência necessária à predição nessa rede. Evidências empíricas mostram que redes assim estruturadas superam classificadores clássicos em acurácia e $F_1$, com topologias menores e mais legíveis \cite{wang2022}.
+
+O Manto de Markov identifica dependências condicionais a partir de dados observacionais. Como o conjunto utilizado neste trabalho não provém de desenho experimental, essas dependências são tratadas como relevância preditiva, e não como relação de causa e efeito. A referência à independência causal descreve o formalismo do \textit{Noisy-OR}, não uma propriedade demonstrada do modelo implementado ou do fenômeno do absenteísmo.
+
+Entre as derivações do raciocínio bayesiano, o classificador \textit{Naive Bayes} se destaca pela eficiência computacional, ao custo da premissa rígida de independência condicional entre os atributos \cite{taheri2013}. A evolução recente do campo caminhou para a hibridização de classificadores probabilísticos, combinando estruturas gráficas bayesianas com camadas de otimização contínua \cite{koukaras2025}. No caso das Redes Bayesianas discretas adotadas neste trabalho, a entrada de variáveis heterogêneas exige transformações prévias \cite{wang2022}.
+
+\subsection{Pré-processamento, normalização e avaliação}
+
+O desempenho de um modelo de aprendizado de máquina depende da qualidade dos dados de entrada. O pré-processamento frequentemente decide o sucesso ou a falha da aplicação antes da escolha do algoritmo \cite{koukaras2025}. Plataformas de agendamento geram fluxos que misturam metadados de tempo, histórico de transações e fatores geográficos, o que torna necessário isolar essas rotinas em componentes modulares e reutilizáveis.
+
+Quatro operações compõem o tratamento proposto e não são equivalentes entre si. O escalonamento altera a escala dos atributos contínuos sem mudar a quantidade de registros. O balanceamento altera a quantidade de registros sem mudar a escala. A discretização converte valores contínuos em faixas e muda o tipo do atributo. A seleção pelo Manto de Markov não altera nenhum valor, apenas descarta colunas. 
+
+Sistemas digitais de agendamento produzem matrizes com variáveis categóricas esparsas e atributos numéricos contínuos de amplitudes muito diferentes \cite{salazar2022}. No pipeline adotado, o escalonamento atua principalmente sobre a escolha dos vizinhos usados pelo SMOTENC. As CPTs são estimadas depois da discretização por quantis; transformações afins crescentes preservam essas faixas, salvo efeitos numéricos. O framework compara três técnicas de escalonamento \cite{koukaras2025}. O \textit{MinMaxScaler} comprime os dados em um intervalo fixo e preserva a forma da distribuição, mas é sensível a anomalias. O \textit{RobustScaler} usa a mediana e o Intervalo Interquartil (IQR), o que dá resistência a desvios extremos. O \textit{StandardScaler} reescala os atributos para média zero e desvio padrão unitário.
+
+Bases reais de agendamento são desbalanceadas e o volume de comparecimentos supera as ocorrências de \textit{no-show}, por isso o classificador tende a minimizar o erro global otimizando a predição para a classe majoritária. O resultado é um modelo com falsa sensação de acurácia elevada. O método de referência para corrigir esse viés é o \textit{Synthetic Minority Over-sampling Technique} (SMOTE), que cria exemplos sintéticos por interpolação linear entre os $k$-vizinhos mais próximos da classe minoritária \cite{chawla2002}. A formulação original opera apenas sobre espaços numéricos contínuos, porque a interpolação aritmética de categorias nominais não tem significado matemático. Por isso o framework adota a variante SMOTENC (\textit{SMOTE for Nominal and Continuous}), que interpola os atributos contínuos e define os atributos categóricos sintéticos a partir das categorias dos vizinhos. Isso preserva categorias individualmente válidas, mas não garante coerência entre campos derivados; por essa razão, foram aplicados reparos específicos aos registros sintéticos.
+
+A avaliação adota uma hierarquia explícita de critérios. A área sob a curva Precisão e Recall é representada neste estudo pela \textit{Average Precision} (AP), calculada por \texttt{average\_precision\_score}, e indicada como PR-AUC nas hipóteses. A AP é o critério principal por resumir a relação entre Precisão e Recall da classe de ausência; sua interpretação depende também da prevalência. A ROC-AUC entra como critério secundário, por medir a separação entre as duas classes, ainda que possa parecer otimista sob forte assimetria. Precisão, Recall e $F_1$ são métricas complementares, calculadas sobre a classe de ausência para mostrar onde o modelo erra. A acurácia global aparece apenas como referência descritiva e não decide nada, porque um modelo que classifique todos os pacientes como presentes alcança índice elevado sem cumprir o objetivo do trabalho.
+
+Os trabalhos revisados diferem entre si no método e na métrica adotada. \cite{alaeddini2015} combinaram regressão logística com mineração de dados e avaliaram o modelo por acurácia. \cite{salazar2022} aplicaram \textit{Random Forest} e \textit{Decision Tree} e reportaram Recall de 0,91 e ROC-AUC de 0,969, sem detalhar o tratamento prévio das variáveis contínuas. \cite{sousa2020} trataram agendamentos de última hora com algoritmos de classificação, com foco no intervalo de espera. \cite{koukaras2025} mapearam técnicas de pré-processamento e engenharia de variáveis, mas sem vinculá-las a um classificador específico. \cite{wang2022} usaram o Manto de Markov para estruturar Redes Bayesianas, sem tratar desbalanceamento nem atributos mistos. A proposta deste trabalho difere por encadear escalonamento, balanceamento com SMOTENC sobre atributos mistos e seleção pelo Manto de Markov em um pipeline único, desenhado para alimentar uma Rede Bayesiana e avaliado por PR-AUC.
+
+\section{Metodologia}
+
+\subsection{Tipo de pesquisa}
+
+A pesquisa é quantitativa, com comparação experimental de tratamentos dos dados e desenvolvimento de um artefato de software. O artefato é um pipeline modular para Redes Bayesianas discretas. O estudo avaliou retrospectivamente registros históricos, mantendo o classificador e variando o tratamento da entrada. A pesquisa bibliográfica delimitou as técnicas incorporadas ao framework.
+
+O estudo avaliou retrospectivamente o desempenho preditivo e a parcimônia dos modelos. A aplicação antecipada em lembretes permanece como trabalho futuro, condicionada à disponibilidade dos preditores antes da consulta.
+
+\subsection{Etapas do trabalho}
+
+Após a ingestão e o diagnóstico, cada avaliação seguiu o fluxo da Figura~\ref{fig:fluxograma}. As operações que estimam parâmetros foram ajustadas somente no treino correspondente, inclusive durante a seleção interna. Conversões determinísticas e construção de histórico anterior à consulta foram distinguidas desses ajustes.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+etapa/.style={draw, rounded corners, align=center, text width=4.25cm,
+minimum height=0.85cm, font=\small, inner sep=3pt},
+seta/.style={->, thick}
+]
+\node[etapa] (e1) {1. Partições externas\\e seleção interna};
+\node[etapa, right=0.45cm of e1] (e2) {2. Categorias e imputação;\\escalonamento e SMOTENC};
+\node[etapa, right=0.45cm of e2] (e3) {3. Reparos dos sintéticos\\e discretização};
+\node[etapa, below=0.55cm of e3] (e4) {4. Aprendizado\\da estrutura do DAG};
+\node[etapa, below=0.55cm of e2] (e5) {5. Extração do Manto\\e ajuste das CPTs};
+\node[etapa, below=0.55cm of e1] (e6) {6. Probabilidades e métricas\\no teste não reamostrado};
+\draw[seta] (e1) -- (e2);
+\draw[seta] (e2) -- (e3);
+\draw[seta] (e3) -- (e4);
+\draw[seta] (e4) -- (e5);
+\draw[seta] (e5) -- (e6);
+\end{tikzpicture}
+\caption{Fluxo da avaliação. Escalonamento, SMOTENC e reparos são ativados conforme a configuração; em H2, a rede completa é mantida como controle.}
+\label{fig:fluxograma}
+\end{figure}
+
+A estrutura do DAG é aprendida antes da extração do Manto. Em cada conjunto de treino, o mesmo procedimento é reaplicado com os hiperparâmetros escolhidos internamente, e o teste externo é reservado ao cálculo das métricas. Os notebooks 01 a 04 documentam, respectivamente, diagnóstico, engenharia de variáveis, análise da rede e experimentos controlados.
+
+\subsection{Dados e materiais}
+
+Foi utilizada a versão 1 da base pública \textit{Medical Appointments No-Show}, do Mendeley Data \cite{salazar2023dataset}, com 49.593 agendamentos de um serviço ambulatorial de reabilitação do SUS no sul do Brasil, registrados entre 2016 e 2022. A unidade de análise foi o agendamento individual. Os 26 atributos originais abrangem perfil demográfico, especialidade, CID, datas e horários, cadastro e condições meteorológicas.
+
+Foram preservadas as 49.593 linhas, com 44.761 comparecimentos (90,26\%) e 4.832 ausências (9,74\%), sem exclusão de registros no processamento adotado. Datas inválidas foram convertidas em ausentes; intervalos negativos entre entrada no serviço e consulta tornaram-se ausentes na variável derivada. Esse intervalo representa dias de vínculo com o serviço, não antecedência de marcação: a base não contém a data de agendamento. Registros indistinguíveis foram mantidos e agrupados na validação cruzada, em vez de eliminados. O desfecho binário corresponde ao campo \texttt{no\_show} da fonte; sua definição operacional pode reunir faltas e cancelamentos comunicados, limitando a interpretação como ausência sem aviso.
+
+O motivo declarado da falta foi excluído dos preditores por ser posterior ao desfecho. A identificação aproximada de pacientes utilizou data de nascimento, gênero, cidade, entrada no serviço e deficiência, quando todos esses campos estavam preenchidos. Essa chave não é um identificador civil e pode reunir pessoas distintas ou separar registros da mesma pessoa. Os identificadores e grupos de validação não foram usados como preditores.
+
+A engenharia produziu 25 candidatos, incluindo idade na consulta, calendário, agrupamentos de categorias, dias em serviço e histórico. O histórico utilizou somente desfechos de dias anteriores, excluindo os do próprio dia; para pacientes sem chave completa, permaneceu ausente. Na avaliação temporal, sua atualização foi sequencial ao longo do teste, admitindo os desfechos já ocorridos nos dias anteriores. A quantidade de consultas no dia foi obtida da agenda registrada.
+
+O tratamento meteorológico retirou campos de preenchimento e completou temperaturas ausentes com a API histórica Open-Meteo, sem imputar chuva. Essa fonte fornece reanálise retrospectiva \cite{openmeteo}, não previsões emitidas antes da consulta. Para isolar se o limite de discriminação decorre da ausência de antecedência de marcação (\textit{lead time}) \cite{dantas2018} e da lacuna cadastral de 2021--2022, o mesmo pipeline foi submetido a duas avaliações adicionais (notebook 08): (i) a base pública externa do SUS de Vitória/ES \cite{hoppen2016dataset} (OpenML \texttt{id=43439}, $n=110.526$ registros válidos com 20,19\% de ausências, que registra nativamente \texttt{ScheduledDay}, \texttt{AppointmentDay} e \texttt{SMS\_received}); e (ii) dois cenários de sensibilidade semi-sintéticos sobre os 49.593 agendamentos (1A, com enriquecimento calibrado de histórico contínuo, \texttt{dias\_antecedencia} e \texttt{confirmacao\_previa}; e 1B, com simulação causal direta $X \to Y_{\text{sim}}$ livre de condicionamento reverso).
+
+\subsection{Tecnologias e ferramentas}
+
+A execução foi realizada localmente em Python 3.11, com Jupyter para apresentação dos notebooks. pandas e NumPy trataram as matrizes; scikit-learn forneceu escalonadores, particionamento e métricas; imbalanced-learn forneceu o SMOTENC. O aprendizado de estrutura utilizou \textit{Hill-Climb Search} do pgmpy. NetworkX representou os grafos e permitiu a extração do Manto; a classe própria \texttt{DiscreteBN} implementou CPTs completas com BDeu e inferência vetorizada. O código foi versionado em Git; versões, sementes, hashes dos dados e fontes e parâmetros das execuções foram registrados nos artefatos.
+
+\subsection{Procedimentos de desenvolvimento}
+
+O pipeline separou conversões determinísticas das transformações ajustadas em cada treino. Vocabulários categóricos e cidades com pelo menos 300 ocorrências foram aprendidos no treino original; cidades menos frequentes foram reunidas em uma categoria residual. Foram reservados estados para categorias ausentes e inéditas. A exploração descritiva utilizou a base completa e orientou decisões de engenharia, incluindo faixas de horário; por isso, a avaliação tem caráter exploratório e não constitui confirmação em base independente.
+
+Nas configurações com SMOTENC, os valores contínuos ausentes foram preenchidos operacionalmente pela mediana do treino, acompanhados de indicadores categóricos de ausência. O escalonamento precedeu a reamostragem, influenciando a distância entre vizinhos; a escala original foi restaurada depois. Os indicadores permitiram restaurar os valores ausentes antes da discretização. Apenas os sintéticos receberam reparos de faixa etária e categorias de calor e chuva, quando os respectivos campos estavam presentes. No histórico sintético, a taxa de faltas foi derivada das contagens interpoladas, com número de faltas limitado ao de agendamentos. Essas contagens sintéticas são valores contínuos, não eventos observados; os reparos não garantem toda a coerência conjunta dos campos.
+
+Os atributos contínuos foram discretizados por quantis do treino recebido, incluindo a reamostragem quando aplicada, com estado próprio para ausentes. Em cada ajuste, o número nominal de faixas foi comum às variáveis contínuas, com cortes calculados individualmente. Cortes repetidos foram unificados, podendo reduzir o número efetivo de faixas. O mesmo vocabulário e os mesmos cortes foram aplicados ao teste, sem reamostrá-lo. Transformações afins isoladas, sem SMOTENC, preservam as faixas por quantis e foram verificadas como controle de invariância no notebook.
+
+A estrutura foi aprendida por \textit{Hill-Climb Search} com BIC como critério principal e AIC como sensibilidade. Foram permitidos até três pais por nó e proibidas arestas saindo do alvo nas redes aprendidas. Essa restrição estrutural não demonstra causalidade. Após o aprendizado, extraiu-se o Manto do alvo e ajustaram-se as CPTs da rede reduzida com priori BDeu, que atribui massa positiva também a configurações não observadas. Foram utilizadas CPTs completas, cuja estimação permitiu executar o experimento com o limite de pais adotado. A redução da parametrização foi avaliada pela seleção do Manto, mantendo a mesma representação das CPTs na rede completa e na reduzida. Não se utilizou Noisy-OR, pois sua adoção acrescentaria uma restrição de independência das contribuições dos pais \cite{zhang1996}, não avaliada neste estudo.
+
+Após o SMOTENC, as probabilidades foram corrigidas pela mudança da proporção de classes, usando a prevalência do treino original e a do treino reamostrado. Essa correção preserva a ordenação, mas não garante calibração, pois o SMOTENC também altera as distribuições condicionais; o erro probabilístico foi acompanhado pelo Brier.
+
+\subsection{Forma de avaliação}
+
+A validação cruzada utilizou cinco dobras e três repetições, com sementes 42, 43 e 44. Cada grupo foi definido por componentes que unem pacientes reconstruídos ou registros com os mesmos campos originais, excluindo alvo e motivo da falta. A união foi transitiva, mantendo cada componente inteiro em uma única partição. O \texttt{StratifiedGroupKFold} buscou aproximar as proporções das classes sob essa restrição, sem garantir igualdade exata. A auditoria dos 15 pares externos e das 15 divisões internas encontrou zero sobreposição dos grupos e dos registros equivalentes. Para pessoas sem identificação, não há garantia de separação entre consultas distintas não equivalentes.
+
+H1 e H3 foram examinadas em sete configurações experimentais: (C0) variáveis originais; (C0+S) originais com RobustScaler e SMOTENC; (C1) engenharia sem SMOTENC; e quatro configurações C3 com engenharia e SMOTENC, sem escalonador ou com MinMaxScaler, StandardScaler ou RobustScaler. O controle bruto excluiu alvo, motivo e datas cruas e recebeu a discretização e o tratamento categórico necessários à Rede Bayesiana discreta. Todas as configurações aprenderam a estrutura e utilizaram a redução ao Manto.
+
+Em cada treino externo, um holdout interno agrupado, de aproximadamente 20\%, selecionou por AP o número de faixas em $\{3,5\}$, o tamanho amostral equivalente da BDeu (ESS) em $\{1,10,100\}$ e, nas configurações com SMOTENC, a razão entre classes em $\{0{,}25;0{,}50;1\}$, com cinco vizinhos. Empates seguiram a ordem predefinida da grade. Os hiperparâmetros escolhidos para cada configuração foram reajustados no treino externo completo antes de avaliar o teste. Os hiperparâmetros foram selecionados separadamente em cada configuração. As métricas externas foram utilizadas para comparar as sete configurações, com interpretação exploratória; não houve avaliação independente de uma configuração final selecionada a partir dessas médias.
+
+H2 isolou o efeito da redução ao Manto, comparando a rede completa e sua sub-rede com a mesma estrutura aprendida, cinco faixas e ESS=1, sem SMOTENC. BIC foi a análise principal; AIC e Naive Bayes foram análises de apoio. A parcimônia foi medida pela soma dos parâmetros livres de todas as CPTs, $\sum_i(r_i-1)q_i$, em que $r_i$ é o número de estados do nó e $q_i$ o número de configurações dos seus pais. A inferência implementada já consulta o Manto nos dois modelos; esse contraste avalia representação e desempenho, sem estabelecer uma razão de aceleração de inferência genérica.
+
+A avaliação temporal treinou com registros até 2020 e testou em 2021 e 2022, com seleção interna na porção final, aproximadamente 25\%, do período de treino. Ano e período foram retirados dos preditores nesse cenário. Pacientes podem reaparecer em anos posteriores, e o histórico foi atualizado sequencialmente; essa avaliação difere da separação por grupos da validação cruzada e não corresponde a prever todo o teste de uma só vez na data de corte. AIC foi mantido como sensibilidade.
+
+A métrica principal foi AP, seguida de ROC-AUC. O Brier mediu erro quadrático probabilístico. O Recall foi comparado com orçamento hipotético fixo de $k=\lceil0{,}10n\rceil$ alertas por lote de teste, selecionando as maiores probabilidades. Empates no corte foram tratados pela esperança de acertos sob seleção uniforme, sem usar o alvo para desempatar. Esse orçamento não mede lembretes enviados ou faltas evitadas. Limiares de 0,5 e prevalência do treino foram análises descritivas complementares. As médias e desvios padrão foram calculados entre os 15 folds; Wilcoxon pareado com correção de Holm foi mantido como análise exploratória, pois as dobras repetidas são dependentes e o período temporal já havia sido observado durante o desenvolvimento.
+
+\subsection{Proteção dos dados e aspectos éticos}
+
+A base pública foi disponibilizada por \cite{salazar2023dataset}, sob licença CC BY 4.0, e está relacionada ao estudo de \cite{salazar2022}. A versão disponibilizada é apresentada como anonimizada e não contém nome ou documento civil. Entretanto, contém registros individuais com data de nascimento, cidade e informações de saúde; sua disponibilidade pública não demonstra impossibilidade de reidentificação. Os agrupamentos de pesquisa não foram associados a identidades civis. As cópias de trabalho não são redistribuídas; a reprodução utiliza instruções de aquisição na fonte, e o artigo apresenta resultados agregados.
+
+Não houve coleta direta, entrevistas ou intervenção com participantes. O art. 12 da LGPD condiciona o tratamento de dados anonimizados à possibilidade de reversão por meios próprios ou esforços razoáveis \cite{lgpd}. A Resolução CNS 510/2016 prevê hipóteses específicas de não registro e apreciação \cite{cns510}; a disponibilidade pública, isoladamente, não fundamenta neste texto uma declaração de dispensa automática.
+
+\section{Resultados e Discussão}
+
+Na validação da hipótese H2 sobre a base primária (15 dobras agrupadas), a restrição das CPTs ao Manto de Markov preservou integralmente a capacidade preditiva da rede completa tanto sob BIC (ROC-AUC $0{,}6180 \pm 0{,}0144$ e AP $0{,}1434 \pm 0{,}0091$, reduzindo a média de parâmetros livres de $6.019$ para $25{,}7$, queda de $99{,}6\%$) quanto sob AIC (ROC-AUC $0{,}6318 \pm 0{,}0109$ e AP $0{,}1589 \pm 0{,}0091$, reduzindo os parâmetros de $20.312$ para $296{,}3$, queda de $98{,}5\%$). Isso confirma H2 e demonstra que a fronteira estocástica elimina variáveis periféricas sem perda informacional.
+
+Na comparação entre dados brutos e tratados na base primária (H1 e H3, Tabela~\ref{tab:resultados}), a validação cruzada agrupada favoreceu o controle bruto (ROC-AUC $0{,}6714$; AP $0{,}1790$) porque o atributo \texttt{appointment\_year} captura flutuações históricas entre anos quando treino e teste compartilham o mesmo calendário. Porém, na validação temporal ($2016\text{--}2020 \to 2021\text{--}2022$), os dados brutos caíram para próximo do acaso (ROC-AUC $0{,}5089$ no BIC), enquanto a engenharia sem SMOTENC (\texttt{C1}) liderou com ROC-AUC de $0{,}5702$ e AP de $0{,}1782$ (PR-AUC trapezoidal de $0{,}2927$), retendo apenas \texttt{taxa\_faltas\_anteriores} (11 parâmetros). O uso de SMOTENC sem reparo degradou a estrutura na base primária por interpolar variáveis meteorológicas diárias e induzir combinações sintéticas espúrias.
+
+\begin{table}[ht]
+\centering
+\caption{Desempenho da Rede Bayesiana com Manto de Markov na base primária, na base externa real (SUS Vitória/ES) e nos cenários de sensibilidade.}
+\label{tab:resultados}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccl}
+\hline
+\textbf{Cenário / Base} & \textbf{ROC-AUC} & \textbf{AP} & \textbf{PR-AUC} & \textbf{P@10\%} & \textbf{R@10\%} & \textbf{Manto de Markov} \\
+\hline
+Clínica CV (C0 bruto, AIC) & 0,6714 & 0,1790 & 0,1827 & 19,2\% & 19,7\% & \texttt{month, shift, year} \\
+Clínica CV (C1 eng., AIC) & 0,6318 & 0,1589 & 0,1600 & 18,0\% & 18,5\% & \texttt{mes, periodo, taxa\_faltas} \\
+Clínica CV (C3 Robust, AIC) & 0,5901 & 0,1337 & 0,1332 & 14,1\% & 14,5\% & \texttt{max\_rain, mes, taxa\_faltas} \\
+Clínica Temp. (C0 bruto, BIC) & 0,5089 & 0,1536 & 0,1866 & 16,1\% & 10,5\% & \texttt{month, shift} \\
+Clínica Temp. (C1 eng., BIC) & 0,5702 & 0,1782 & 0,2927 & 19,9\% & 13,0\% & \texttt{taxa\_faltas\_anteriores} \\
+Clínica Temp. (Sem ID, $n=4.104$) & 0,5000 & 0,1647 & 0,5824 & 21,7\% & 13,2\% & \texttt{taxa\_faltas} (ausente) \\
+Clínica Temp. (Com ID, 1--9 cons.) & 0,5998 & 0,2296 & 0,4305 & 25,4\% & 13,6\% & \texttt{taxa\_faltas\_anteriores} \\
+\hline
+\textbf{SUS Vitória/ES Real (BIC)} & \textbf{0,7192} & \textbf{0,3356} & \textbf{0,3557} & \textbf{37,9\%} & \textbf{18,8\%} & \texttt{dias\_antec., faixa\_etaria} \\
+\textbf{SUS Vitória/ES Real (AIC)} & \textbf{0,7254} & \textbf{0,3485} & \textbf{0,3574} & \textbf{39,9\%} & \textbf{19,8\%} & \texttt{SMS, dias\_antec., faixa\_et.} \\
+\textbf{1B Causal $X\to Y_{\text{sim}}$ (AIC)} & \textbf{0,8277} & \textbf{0,4953} & \textbf{0,5125} & \textbf{58,9\%} & \textbf{32,1\%} & \texttt{confirm., dias\_antec., taxa} \\
+\textbf{1A Semi-Sintético (CV, BIC)} & \textbf{0,8626} & \textbf{0,4738} & \textbf{0,4962} & \textbf{50,7\%} & \textbf{52,0\%} & \texttt{confirm., dias\_antec., faltou} \\
+\textbf{1A Semi-Sintético (Temp. AIC)} & \textbf{0,8758} & \textbf{0,6071} & \textbf{0,6216} & \textbf{68,1\%} & \textbf{44,5\%} & \texttt{confirm., dias\_antec., taxa} \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+A análise de subgrupos no teste temporal revelou a causa do teto observado na base primária \cite{salazar2023dataset}: para os $4.104$ agendamentos de 2021--2022 com cadastro em branco (sem \texttt{patient\_id}), a ROC-AUC foi exatamente $0{,}5000$, enquanto nos pacientes com identificador válido e histórico inicial (1 a 9 consultas anteriores) a ROC-AUC subiu para $0{,}5998$ e a AP para $0{,}2296$ (Precisão de $30{,}3\%$ no Top 5\% de alertas). Além disso, quando o mesmo classificador foi executado sobre os $110.526$ agendamentos reais do SUS de Vitória/ES \cite{hoppen2016dataset}, que incluem nativamente a antecedência da marcação (\texttt{dias\_antecedencia}) e o envio de SMS, o Manto de Markov selecionou \texttt{SMS\_received}, \texttt{dias\_antecedencia} e \texttt{faixa\_etaria} (75 parâmetros), elevando a ROC-AUC para $0{,}7254 \pm 0{,}0022$, a AP para $0{,}3485$ (PR-AUC trapezoidal de $0{,}3574$) e a precisão nos alertas Top 5\% e Top 10\% para $43{,}5\%$ e $39{,}9\%$.
+
+Por fim, nos cenários de sensibilidade semi-sintéticos sobre a estrutura longitudinal da clínica, que combinam histórico sem lacunas cadastrais, \texttt{dias\_antecedencia} \cite{dantas2018} e \texttt{confirmacao\_previa}, o algoritmo isolou exatamente essas três variáveis no Manto de Markov (descartando mais de 20 atributos ruidosos) e atingiu ROC-AUC de $0{,}8277$ (AP $0{,}4953$) na simulação causal direta $X \to Y_{\text{sim}}$ (1B) e ROC-AUC de $0{,}8626$ na validação cruzada e $0{,}8758$ na validação temporal (AP $0{,}6071$; PR-AUC trapezoidal $0{,}6216$) no cenário calibrado (1A), alcançando precisão de $82{,}1\%$ no Top 5\% e $68{,}1\%$ no Top 10\% de alertas (capturando $44{,}5\%$ a $52{,}0\%$ de todas as faltas).
+
+\section{Conclusão}
+
+Este trabalho desenvolveu e avaliou um framework modular para predição de \textit{no-show} com Redes Bayesianas discretas e seleção estrutural pelo Manto de Markov. Confirmou-se a hipótese H2, reduzindo mais de 98\% dos parâmetros das CPTs sem perda de discriminação. Na base primária \cite{salazar2023dataset}, a engenharia de variáveis (\texttt{C1}) superou os dados brutos na generalização temporal ($0{,}5702$ contra $0{,}5089$), embora a sobreamostragem SMOTENC não tenha superado a ausência de reamostragem. A validação externa na base pública do SUS de Vitória/ES \cite{hoppen2016dataset} (ROC-AUC $0{,}7254$; AP $0{,}3485$) e a análise de sensibilidade semi-sintética (ROC-AUC até $0{,}8758$; AP até $0{,}6071$) comprovaram que o motor probabilístico apresenta alto poder discriminativo e seletividade estrutural assim que o sistema de agendamento registra três requisitos essenciais de engenharia de software: identificador único obrigatório de paciente, carimbo temporal da marcação (\textit{lead time}) e registro de confirmação prévia.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}

@@ -5,13 +5,41 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .DS_Store
+.vscode/
 
 # dados: a base não é publicada
 data/raw/
 data/processed/
+data/external/
+medical-appointments-no-show-en.csv
 resultados/experimentos/*/predicoes.parquet
 
 # material local
 referencias/
 docs/
 resultados/avaliacao_operacional/predicoes.parquet
+
+# PDFs e pacotes compilados
+*.pdf
+*.zip
+output/pdf/
+output/
+
+# análises, relatórios e planos de ação de IA
+ANALISE_TCC.md
+ANALISE*.md
+ATENDIMENTO_REVISAO_ENTREGA_03.md
+ATENDIMENTO_*.md
+ETAPA_01_ESCOPO_AVALIACAO.md
+ETAPA_02_REVISAO_ARTIGO.md
+ETAPA_*.md
+HISTORICO_EXPERIMENTOS_TCC.md
+HISTORICO_*.md
+JUSTIFICATIVA_REVISAO_METODOLOGICA.md
+JUSTIFICATIVA_*.md
+PLANO_ENTREGA_TCC.md
+PLANO*.md
+artigo/LEIA_ME.md
+resultados/artigo_ajustado/RELATORIO.md
+resultados/artigo_revisado/LEIA-ME.md
+resultados/artigo_sem_sobreposicao/RELATORIO.md
