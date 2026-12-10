@@ -619,7 +619,7 @@ issues:
         verificacao: [revisão do README]
   41:
     titulo: Padronizar o repositório para a publicação
-    pr:
+    pr: 42
     requisitos:
       - id: CA-021
         texto: "`pyproject.toml` com `requires-python = \">=3.12\"` e versão 1.0.0, alinhado ao README e ao CI"
