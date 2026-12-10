@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "Se você utilizar este software, cite-o conforme os metadados abaixo."
+type: software
+title: "Predição de no-show em sistemas de agendamento: um framework probabilístico com normalização de dados heterogêneos"
+version: 1.0.0
+date-released: 2026-12-09
+license: MIT
+repository-code: "https://github.com/engPisa/noshow-bayesian-framework"
+authors:
+  - given-names: Cesar Augusto da Silva
+    family-names: Pisa
+    affiliation: Faculdade Donaduzzi
+  - given-names: Natan Felipe Kainak
+    family-names: Arend
+    affiliation: Faculdade Donaduzzi
+keywords:
+  - no-show
+  - redes bayesianas
+  - manto de markov
+  - SMOTENC
+  - agendamento
+preferred-citation:
+  type: thesis
+  title: "Predição de no-show em sistemas de agendamento: um framework probabilístico com normalização de dados heterogêneos"
+  thesis-type: "Trabalho de Conclusão de Curso (Bacharelado em Engenharia de Software)"
+  authors:
+    - given-names: Cesar Augusto da Silva
+      family-names: Pisa
+    - given-names: Natan Felipe Kainak
+      family-names: Arend
+  institution:
+    name: Faculdade Donaduzzi
+    city: Toledo
+    region: PR
+    country: BR
+  year: 2026
