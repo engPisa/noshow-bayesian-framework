@@ -10,6 +10,7 @@ authors:
   - given-names: Cesar Augusto da Silva
     family-names: Pisa
     affiliation: Faculdade Donaduzzi
+    orcid: "https://orcid.org/0009-0003-2336-1976"
   - given-names: Natan Felipe Kainak
     family-names: Arend
     affiliation: Faculdade Donaduzzi
@@ -26,6 +27,7 @@ preferred-citation:
   authors:
     - given-names: Cesar Augusto da Silva
       family-names: Pisa
+      orcid: "https://orcid.org/0009-0003-2336-1976"
     - given-names: Natan Felipe Kainak
       family-names: Arend
   institution:
