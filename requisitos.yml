@@ -617,3 +617,23 @@ issues:
         texto: Seção "Como citar" com a referência do TCC
         implementacao: [README.md (Como citar)]
         verificacao: [revisão do README]
+  41:
+    titulo: Padronizar o repositório para a publicação
+    pr:
+    requisitos:
+      - id: CA-021
+        texto: "`pyproject.toml` com `requires-python = \">=3.12\"` e versão 1.0.0, alinhado ao README e ao CI"
+        implementacao: [pyproject.toml]
+        verificacao: [CI instala o pacote com `pip install -e .` em Python 3.12]
+      - id: CA-022
+        texto: "`requirements.txt` com as versões exatas do ambiente do projeto, incluindo `imbalanced-learn` e `networkx`"
+        implementacao: [requirements.txt]
+        verificacao: [CI instala as versões fixadas e executa `pytest tests`]
+      - id: CA-023
+        texto: "`CITATION.cff` com autores, título do TCC, instituição e ano"
+        implementacao: [CITATION.cff]
+        verificacao: [arquivo lido com pyyaml e campos obrigatórios do CFF 1.2.0 conferidos]
+      - id: CA-024
+        texto: Licença MIT no arquivo `LICENSE`
+        implementacao: [LICENSE]
+        verificacao: [revisão do arquivo]
