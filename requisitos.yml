@@ -603,11 +603,11 @@ issues:
         verificacao: ["`git ls-files data/external` lista os três arquivos versionados"]
   39:
     titulo: Reescrever o README em linguagem acadêmica
-    pr:
+    pr: 40
     requisitos:
       - id: CA-018
         texto: README reescrito em linguagem acadêmica, com problema, objetivo, hipóteses, fontes de dados e protocolo de avaliação
-        implementacao: [README.md (Problema, objetivo e hipóteses), README.md (Protocolo de avaliação)]
+        implementacao: ["README.md (Problema, objetivo e hipóteses)", README.md (Protocolo de avaliação)]
         verificacao: [revisão do README]
       - id: CA-019
         texto: Estrutura descrita coerente com o repositório atual (`data/external/` versionada e `notebooks/historico/`)
