@@ -188,4 +188,4 @@ comparações pareadas. Para registrar uma nova versão:
 
 PISA, Cesar Augusto da Silva; AREND, Natan Felipe Kainak. **Predição de *no-show* em sistemas de agendamento:**
 um *framework* probabilístico com normalização de dados heterogêneos. 2026. Trabalho de Conclusão de Curso
-(Bacharelado em Engenharia de Software), Faculdade Donaduzzi, Toledo, 2026.
+· Bacharelado em Engenharia de Software · Faculdade Donaduzzi, Toledo, 2026.
