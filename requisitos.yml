@@ -601,3 +601,19 @@ issues:
         texto: "`data/external/` volta a ser versionada como antes"
         implementacao: [.gitignore]
         verificacao: ["`git ls-files data/external` lista os três arquivos versionados"]
+  39:
+    titulo: Reescrever o README em linguagem acadêmica
+    pr:
+    requisitos:
+      - id: CA-018
+        texto: README reescrito em linguagem acadêmica, com problema, objetivo, hipóteses, fontes de dados e protocolo de avaliação
+        implementacao: [README.md (Problema, objetivo e hipóteses), README.md (Protocolo de avaliação)]
+        verificacao: [revisão do README]
+      - id: CA-019
+        texto: Estrutura descrita coerente com o repositório atual (`data/external/` versionada e `notebooks/historico/`)
+        implementacao: [README.md (Organização do repositório)]
+        verificacao: [scripts/rastreabilidade.py valida todos os caminhos citados]
+      - id: CA-020
+        texto: Seção "Como citar" com a referência do TCC
+        implementacao: [README.md (Como citar)]
+        verificacao: [revisão do README]
