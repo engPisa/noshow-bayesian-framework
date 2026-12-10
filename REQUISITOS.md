@@ -2,7 +2,7 @@
 
 Gerada por `scripts/rastreabilidade.py` a partir de `requisitos.yml` (fonte única). Não edite à mão.
 
-**113 itens** · 113 entregues · 0 em andamento · **52 com teste automatizado** (46%); os demais são verificados por execução de notebook ou revisão.
+**117 itens** · 113 entregues · 4 em andamento · **52 com teste automatizado** (44%); os demais são verificados por execução de notebook ou revisão.
 
 Prefixos: `RF` funcional · `RNF` não funcional · `CA` critério de tarefa técnica.
 
@@ -121,3 +121,7 @@ Prefixos: `RF` funcional · `RNF` não funcional · `CA` critério de tarefa té
 | **CA-018** | README reescrito em linguagem acadêmica, com problema, objetivo, hipóteses, fontes de dados e protocolo de avaliação | #39 | `README.md (Problema, objetivo e hipóteses)`<br>`README.md (Protocolo de avaliação)` | revisão do README | #40 |
 | **CA-019** | Estrutura descrita coerente com o repositório atual (`data/external/` versionada e `notebooks/historico/`) | #39 | `README.md (Organização do repositório)` | scripts/rastreabilidade.py valida todos os caminhos citados | #40 |
 | **CA-020** | Seção "Como citar" com a referência do TCC | #39 | `README.md (Como citar)` | revisão do README | #40 |
+| **CA-021** | `pyproject.toml` com `requires-python = ">=3.12"` e versão 1.0.0, alinhado ao README e ao CI | #41 | `pyproject.toml` | CI instala o pacote com `pip install -e .` em Python 3.12 | em andamento |
+| **CA-022** | `requirements.txt` com as versões exatas do ambiente do projeto, incluindo `imbalanced-learn` e `networkx` | #41 | `requirements.txt` | CI instala as versões fixadas e executa `pytest tests` | em andamento |
+| **CA-023** | `CITATION.cff` com autores, título do TCC, instituição e ano | #41 | `CITATION.cff` | arquivo lido com pyyaml e campos obrigatórios do CFF 1.2.0 conferidos | em andamento |
+| **CA-024** | Licença MIT no arquivo `LICENSE` | #41 | `LICENSE` | revisão do arquivo | em andamento |
