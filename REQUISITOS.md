@@ -2,7 +2,7 @@
 
 Gerada por `scripts/rastreabilidade.py` a partir de `requisitos.yml` (fonte única). Não edite à mão.
 
-**113 itens** · 110 entregues · 3 em andamento · **52 com teste automatizado** (46%); os demais são verificados por execução de notebook ou revisão.
+**113 itens** · 113 entregues · 0 em andamento · **52 com teste automatizado** (46%); os demais são verificados por execução de notebook ou revisão.
 
 Prefixos: `RF` funcional · `RNF` não funcional · `CA` critério de tarefa técnica.
 
@@ -118,6 +118,6 @@ Prefixos: `RF` funcional · `RNF` não funcional · `CA` critério de tarefa té
 | **CA-015** | Síntese do notebook 04 explicita quando o SMOTENC ajuda, quando não ajuda e que a conclusão anterior foi superada | #37 | `notebooks/04_experimentos.ipynb (Efeito do SMOTENC)` | números conferidos em resultados/artigo_sem_sobreposicao/completo/h3_validacao_cruzada.csv | #38 |
 | **CA-016** | Notebooks e registros das fases 7 e 8 marcados como histórico exploratório, com referência ao protocolo final | #37 | `notebooks/historico/06_avaliacao_operacional.ipynb`<br>`notebooks/historico/07_ligacao_por_agenda.ipynb`<br>`resultados/experimentos/vN/registro.md` | revisão dos notebooks 05 v6–v8<br>06 e 07 e dos registros v6–v8 | #38 |
 | **CA-017** | `data/external/` volta a ser versionada como antes | #37 | `.gitignore` | `git ls-files data/external` lista os três arquivos versionados | #38 |
-| **CA-018** | README reescrito em linguagem acadêmica, com problema, objetivo, hipóteses, fontes de dados e protocolo de avaliação | #39 | `README.md (Problema`<br>`objetivo e hipóteses)`<br>`README.md (Protocolo de avaliação)` | revisão do README | em andamento |
-| **CA-019** | Estrutura descrita coerente com o repositório atual (`data/external/` versionada e `notebooks/historico/`) | #39 | `README.md (Organização do repositório)` | scripts/rastreabilidade.py valida todos os caminhos citados | em andamento |
-| **CA-020** | Seção "Como citar" com a referência do TCC | #39 | `README.md (Como citar)` | revisão do README | em andamento |
+| **CA-018** | README reescrito em linguagem acadêmica, com problema, objetivo, hipóteses, fontes de dados e protocolo de avaliação | #39 | `README.md (Problema, objetivo e hipóteses)`<br>`README.md (Protocolo de avaliação)` | revisão do README | #40 |
+| **CA-019** | Estrutura descrita coerente com o repositório atual (`data/external/` versionada e `notebooks/historico/`) | #39 | `README.md (Organização do repositório)` | scripts/rastreabilidade.py valida todos os caminhos citados | #40 |
+| **CA-020** | Seção "Como citar" com a referência do TCC | #39 | `README.md (Como citar)` | revisão do README | #40 |
