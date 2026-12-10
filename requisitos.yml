@@ -637,3 +637,11 @@ issues:
         texto: Licença MIT no arquivo `LICENSE`
         implementacao: [LICENSE]
         verificacao: [revisão do arquivo]
+  43:
+    titulo: Usar o ponto médio na referência do README
+    pr: 44
+    requisitos:
+      - id: CA-025
+        texto: Referência da seção "Como citar" usa o ponto médio no lugar dos parênteses
+        implementacao: [README.md (Como citar)]
+        verificacao: [revisão do README]

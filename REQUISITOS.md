@@ -2,7 +2,7 @@
 
 Gerada por `scripts/rastreabilidade.py` a partir de `requisitos.yml` (fonte única). Não edite à mão.
 
-**117 itens** · 117 entregues · 0 em andamento · **52 com teste automatizado** (44%); os demais são verificados por execução de notebook ou revisão.
+**118 itens** · 118 entregues · 0 em andamento · **52 com teste automatizado** (44%); os demais são verificados por execução de notebook ou revisão.
 
 Prefixos: `RF` funcional · `RNF` não funcional · `CA` critério de tarefa técnica.
 
@@ -125,3 +125,4 @@ Prefixos: `RF` funcional · `RNF` não funcional · `CA` critério de tarefa té
 | **CA-022** | `requirements.txt` com as versões exatas do ambiente do projeto, incluindo `imbalanced-learn` e `networkx` | #41 | `requirements.txt` | CI instala as versões fixadas e executa `pytest tests` | #42 |
 | **CA-023** | `CITATION.cff` com autores, título do TCC, instituição e ano | #41 | `CITATION.cff` | arquivo lido com pyyaml e campos obrigatórios do CFF 1.2.0 conferidos | #42 |
 | **CA-024** | Licença MIT no arquivo `LICENSE` | #41 | `LICENSE` | revisão do arquivo | #42 |
+| **CA-025** | Referência da seção "Como citar" usa o ponto médio no lugar dos parênteses | #43 | `README.md (Como citar)` | revisão do README | #44 |
