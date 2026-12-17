@@ -1,0 +1,34 @@
+\begin{table}[ht]
+\centering
+\caption{Desempenho na clínica (C3: melhor variante na validação cruzada e as duas melhores no corte temporal), na validação externa (OpenML 43439) e no teste sintético (corte temporal).}
+\label{tab:resultados}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccl}
+\hline
+\textbf{Cenário / Configuração} & \textbf{ROC-AUC} & \textbf{AP} & \textbf{Lift AP} & \textbf{P@10\%} & \textbf{R@10\%} & \textbf{Manto de Markov (Parâmetros)} \\
+\hline
+Clínica CV (C0 bruto, BIC) & 0,6165 & 0,1324 & 1,36$\times$ & 15,3\% & 15,7\% & \texttt{year} (23) \\
+Clínica CV (C0+S Robust, BIC) & 0,6665 & 0,1762 & 1,81$\times$ & 20,2\% & 20,8\% & \texttt{month, shift, year} (913) \\
+Clínica CV (C1 eng., BIC) & 0,6186 & 0,1426 & 1,46$\times$ & 18,0\% & 18,4\% & \texttt{periodo, taxa\_faltas} (37) \\
+Clínica CV (C3 MinMax, BIC) & 0,6065 & 0,1405 & 1,44$\times$ & 17,2\% & 17,6\% & \texttt{dias\_ult, periodo, taxa} (124) \\
+Clínica Temp. (C0 bruto, BIC) & 0,5089 & 0,1536 & 1,00$\times$ & 14,2\% & 9,3\% & \texttt{month, shift} (72) \\
+Clínica Temp. (C0+S Robust, BIC) & 0,5012 & 0,1516 & 0,99$\times$ & 14,1\% & 9,2\% & \texttt{month, shift, rain} (422) \\
+Clínica Temp. (C1 eng., BIC) & 0,5412 & 0,1651 & 1,08$\times$ & 16,3\% & 10,7\% & \texttt{taxa\_faltas\_anteriores} (7) \\
+Clínica Temp. (C3 s/ esc., BIC) & 0,5569 & 0,1731 & 1,13$\times$ & 18,2\% & 11,9\% & \texttt{dias\_ult, n\_agend, taxa} (65) \\
+Clínica Temp. (C3 Robust, BIC) & 0,5448 & 0,1698 & 1,11$\times$ & 18,4\% & 12,0\% & \texttt{mes, n\_agend, taxa\_faltas} (252) \\
+\hline
+OpenML 43439: \texttt{dias\_antec.} só & 0,6982 & 0,3050 & 1,51$\times$ & 32,6\% & 16,1\% & \texttt{dias\_antecedencia} (1) \\
+OpenML 43439: Reg. Logística & 0,7256 & 0,3543 & 1,75$\times$ & 40,2\% & 19,9\% & 12 variáveis lineares (29) \\
+OpenML 43439: Rede Bayesiana (BIC) & 0,7192 & 0,3356 & 1,66$\times$ & 37,9\% & 18,8\% & \texttt{dias\_antec., faixa\_etaria} (71) \\
+OpenML 43439: Rede Bayesiana (AIC) & 0,7230 & 0,3459 & 1,71$\times$ & 39,5\% & 19,6\% & \texttt{SMS, dias\_antec., faixa\_et.} (215) \\
+\hline
+Sintético: oráculo ($p_{\text{true}}$) & 0,8733 & 0,5788 & 3,82$\times$ & 62,8\% & 41,5\% & probabilidades verdadeiras \\
+Sintético: Rede Bayesiana (BIC) & 0,8489 & 0,4713 & 3,11$\times$ & 55,1\% & 36,4\% & \texttt{confirm., taxa\_faltas} (59) \\
+Sintético: Rede Bayesiana (AIC) & 0,8537 & 0,4981 & 3,29$\times$ & 57,1\% & 37,7\% & \texttt{confirm., dias\_antec., taxa} (334) \\
+\hline
+\end{tabular}%
+}
+
+\par\smallskip
+\parbox{\textwidth}{\footnotesize Legenda: \texttt{CV}, validação cruzada agrupada; \texttt{Temp.}, corte temporal; \texttt{year}, \texttt{month} e \texttt{shift} são ano, mês e turno na base original; \texttt{rain}, chuva média do dia; \texttt{mes}, mês; \texttt{periodo}, pré-pandemia, pandemia ou pós-pandemia; \texttt{taxa}, taxa de faltas anteriores; \texttt{dias\_ult}, dias desde a última consulta; \texttt{n\_agend}, consultas do paciente no dia; \texttt{dias\_antec.}, dias de antecedência; \texttt{faixa\_et.}, faixa etária; \texttt{confirm.}, confirmação prévia. Fonte: Os autores (2026).}
+\end{table}

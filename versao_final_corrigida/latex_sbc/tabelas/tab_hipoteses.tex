@@ -1,0 +1,18 @@
+\begin{table}[ht]
+\centering
+\caption{Síntese das hipóteses.}
+\label{tab:hipoteses}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\hline
+\textbf{Hipótese} & \textbf{Cenário} & \textbf{Critério} & \textbf{Resultado} \\
+\hline
+H1 & Corte temporal & AP e R@10\% maiores que \texttt{C0}, no BIC e no AIC & Parcial: \texttt{C1} e três \texttt{C3} no BIC; nenhuma no AIC \\
+H2 & Validação cruzada & Menos parâmetros com as mesmas métricas & Confirmada: $-99{,}7\%$ (BIC) e $-98{,}6\%$ (AIC) \\
+H3 & Validação cruzada & AP e ROC-AUC maiores que \texttt{C0} na maioria das dobras & Confirmada para \texttt{C0+S}; não para \texttt{C1} e \texttt{C3} \\
+\hline
+\end{tabular}%
+}
+\par\smallskip
+{\footnotesize Fonte: Os autores (2026).}
+\end{table}

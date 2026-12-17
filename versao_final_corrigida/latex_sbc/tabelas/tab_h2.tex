@@ -1,0 +1,19 @@
+\begin{table}[ht]
+\centering
+\caption{Parcimônia e desempenho em H2 (validação cruzada, média de 15 dobras).}
+\label{tab:h2}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Modelo} & \textbf{Parâmetros} & \textbf{ROC-AUC} & \textbf{AP} & \textbf{Brier} \\
+\hline
+Rede completa (BIC) & 12.642 & 0,6190 & 0,1432 & 0,0865 \\
+Manto de Markov (BIC) & 39 & 0,6190 & 0,1432 & 0,0865 \\
+Rede completa (AIC) & 38.475 & 0,6319 & 0,1576 & 0,0863 \\
+Manto de Markov (AIC) & 542 & 0,6319 & 0,1576 & 0,0863 \\
+\textit{Naive Bayes}, todas as variáveis & 279 & 0,6287 & 0,1398 & 0,1664 \\
+\textit{Naive Bayes} no Manto (BIC) & 19 & 0,6177 & 0,1424 & 0,0866 \\
+\hline
+\end{tabular}
+\par\smallskip
+{\footnotesize Fonte: Os autores (2026).}
+\end{table}

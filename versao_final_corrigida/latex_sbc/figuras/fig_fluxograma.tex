@@ -1,0 +1,22 @@
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+etapa/.style={draw, rounded corners, align=center, text width=2.05cm,
+minimum height=0.95cm, font=\scriptsize, inner sep=2pt},
+seta/.style={->, thick}
+]
+\node[etapa] (e1) {1. Partições e \textit{holdout} interno};
+\node[etapa, right=0.25cm of e1] (e2) {2. Categorias, escalonamento e SMOTENC};
+\node[etapa, right=0.25cm of e2] (e3) {3. Reparos e discretização};
+\node[etapa, right=0.25cm of e3] (e4) {4. Estrutura do DAG};
+\node[etapa, right=0.25cm of e4] (e5) {5. Manto e CPTs};
+\node[etapa, right=0.25cm of e5] (e6) {6. Probabilidades e métricas};
+\draw[seta] (e1) -- (e2);
+\draw[seta] (e2) -- (e3);
+\draw[seta] (e3) -- (e4);
+\draw[seta] (e4) -- (e5);
+\draw[seta] (e5) -- (e6);
+\end{tikzpicture}
+\caption{Etapas de cada avaliação; escalonamento, SMOTENC e reparos dependem da configuração.}
+\label{fig:fluxograma}
+\end{figure}
